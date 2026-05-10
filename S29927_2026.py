@@ -119,3 +119,31 @@ def transcribe_to_mrna(sequence: str) -> str:
     Operates only on uppercase nucleotides, preserving embedded name letters.
     """
     return sequence.replace('T', 'U')
+
+
+def complement(sequence: str) -> str:
+    """Returns the reverse complementary strand of the sequence.
+    Lowercase name letters are preserved but not complemented.
+    """
+    mapping = {'A': 'T', 'T': 'A', 'C': 'G', 'G': 'C'}
+    comp = ''.join(mapping.get(ch, ch) for ch in sequence)
+    return comp[::-1]
+
+
+def find_orfs(sequence: str, min_length: int = 30) -> list:
+    """Searches for all ORFs (ATG to TAA/TAG/TGA) with a minimum length.
+    Returns a list of dicts with keys: start, end, length (1-based positions).
+    """
+    pure_seq = ''.join(ch for ch in sequence if ch.isupper())
+    stop_codons = {'TAA', 'TAG', 'TGA'}
+    orfs = []
+    for i in range(len(pure_seq) - 2):
+        if pure_seq[i:i+3] == 'ATG':
+            for j in range(i + 3, len(pure_seq) - 2, 3):
+                codon = pure_seq[j:j+3]
+                if codon in stop_codons:
+                    length = j + 3 - i
+                    if length >= min_length:
+                        orfs.append({'start': i + 1, 'end': j + 3, 'length': length})
+                    break
+    return orfs
