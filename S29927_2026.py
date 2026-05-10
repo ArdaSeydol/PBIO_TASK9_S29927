@@ -71,33 +71,6 @@ def insert_name(sequence: str, name: str) -> str:
     position = random.randint(0, len(sequence))
     return sequence[:position] + name.lower() + sequence[position:]
 
-
-def main():
-    """Orchestrates user input, sequence generation, and file output."""
-    length = validate_positive_int("Enter sequence length: ")
-    seq_id = ""
-    while not seq_id or any(ch.isspace() for ch in seq_id):
-        seq_id = input("Enter sequence ID: ")
-        if any(ch.isspace() for ch in seq_id):
-            print("Error: ID cannot contain whitespace.")
-    description = input("Enter a description of the sequence: ")
-    name = input("Enter your name: ")
-
-    sequence = generate_sequence(length)
-    sequence_with_name = insert_name(sequence, name)
-
-    fasta_str = format_fasta(seq_id, description, sequence_with_name)
-    filename = f"{seq_id}.fasta"
-    with open(filename, 'w') as f:
-        f.write(fasta_str)
-    print(f"Sequence saved to file: {filename}")
-
-    stats = calculate_stats(sequence)
-    print(f"\nSequence statistics (n={length}):")
-    for base in ('A', 'C', 'G', 'T'):
-        print(f"  {base}: {stats[base]:.2f}%")
-    print(f"  GC-content: {stats['GC']:.2f}%")
-
 def find_motifs(sequence: str, motif: str) -> list:
     """Searches for all occurrences of a motif in the sequence.
     Returns a list of positions indexed from 1 (biological convention).
