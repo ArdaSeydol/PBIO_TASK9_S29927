@@ -98,4 +98,24 @@ def main():
         print(f"  {base}: {stats[base]:.2f}%")
     print(f"  GC-content: {stats['GC']:.2f}%")
 
+def find_motifs(sequence: str, motif: str) -> list:
+    """Searches for all occurrences of a motif in the sequence.
+    Returns a list of positions indexed from 1 (biological convention).
+    """
+    positions = []
+    start = 0
+    pure_seq = ''.join(ch for ch in sequence if ch.isupper())
+    while True:
+        pos = pure_seq.find(motif.upper(), start)
+        if pos == -1:
+            break
+        positions.append(pos + 1)
+        start = pos + 1
+    return positions
 
+
+def transcribe_to_mrna(sequence: str) -> str:
+    """Returns the mRNA sequence by replacing T with U.
+    Operates only on uppercase nucleotides, preserving embedded name letters.
+    """
+    return sequence.replace('T', 'U')
