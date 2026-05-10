@@ -147,3 +147,57 @@ def find_orfs(sequence: str, min_length: int = 30) -> list:
                         orfs.append({'start': i + 1, 'end': j + 3, 'length': length})
                     break
     return orfs
+
+def main():
+    """Orchestrates all features: input, generation, file save, and extras."""
+    length = validate_positive_int("Enter sequence length: ")
+    seq_id = ""
+    while not seq_id or any(ch.isspace() for ch in seq_id):
+        seq_id = input("Enter sequence ID: ")
+        if any(ch.isspace() for ch in seq_id):
+            print("Error: ID cannot contain whitespace.")
+    description = input("Enter a description of the sequence: ")
+    name = input("Enter your name: ")
+
+    sequence = generate_sequence(length)
+    sequence_with_name = insert_name(sequence, name)
+
+    fasta_content = format_fasta(seq_id, description, sequence_with_name)
+
+    rev_comp = complement(sequence)
+    fasta_content += format_fasta(seq_id + "_RC", "reverse complement", rev_comp)
+
+    mrna = transcribe_to_mrna(sequence)
+    fasta_content += format_fasta(seq_id + "_mRNA", "mRNA transcript", mrna)
+
+    filename = f"{seq_id}.fasta"
+    with open(filename, 'w') as f:
+        f.write(fasta_content)
+    print(f"Sequence saved to file: {filename}")
+
+    stats = calculate_stats(sequence)
+    print(f"\nSequence statistics (n={length}):")
+    for base in ('A', 'C', 'G', 'T'):
+        print(f"  {base}: {stats[base]:.2f}%")
+    print(f"  GC-content: {stats['GC']:.2f}%")
+
+    motif = input("\nEnter motif to search (or press Enter to skip): ")
+    if motif:
+        positions = find_motifs(sequence, motif)
+        if positions:
+            print(f"Motif '{motif}' found at positions: {positions}")
+        else:
+            print(f"Motif '{motif}' not found.")
+
+    min_orf = validate_positive_int("Enter minimum ORF length: ", min_val=3, max_val=100_000)
+    orfs = find_orfs(sequence, min_orf)
+    if orfs:
+        print(f"\nORFs found ({len(orfs)}):")
+        for orf in orfs:
+            print(f"  start={orf['start']}, end={orf['end']}, length={orf['length']}")
+    else:
+        print("No ORFs found.")
+
+
+if __name__ == "__main__":
+    main()
